@@ -1558,15 +1558,15 @@
       <form onsubmit="submitAdminLogin(event)" style="display: flex; flex-direction: column; gap: 12px;">
         <div>
           <label style="display: block; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px;">E-mail Administrativo</label>
-          <input type="email" id="login-email" required placeholder="diniz@3ddiniz.com.br" class="input-field" />
+          <input type="email" id="login-email" required placeholder="seuemail@3ddiniz.com.br" autocomplete="username" class="input-field" />
         </div>
         <div>
           <label style="display: block; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px;">Senha</label>
-          <input type="password" id="login-password" required placeholder="••••••••" class="input-field" />
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" class="input-field" />
         </div>
 
-        <button type="submit" class="btn btn-primary w-full">Entrar no Painel</button>
-        <button type="button" onclick="fillDemoAdminCredentials()" class="btn btn-sm btn-subtle w-full">⚡ Preencher Acesso Demonstração</button>
+        <p id="login-error-msg" class="hidden" style="font-size: 0.76rem; color: var(--danger); font-weight: 600;"></p>
+        <button type="submit" id="login-submit-btn" class="btn btn-primary w-full">Entrar no Painel</button>
       </form>
     </div>
   </div>
@@ -1764,7 +1764,14 @@
        7.0. IMPORTAÇÃO E CONEXÃO COM O BANCO DE DADOS EM NUVEM
        ========================================================================= */
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -1791,7 +1798,9 @@
     let auth = null;
     let currentUser = null;
     let hasSeededInitialProducts = false;
+    let isProductsCollectionEmpty = false;
     let hasCountedSessionVisit = false;
+    let inboxUnsubscribe = null;
 
     // Helpers de caminhos estruturados no banco de dados
     function getPublicCollection(collectionName) {
@@ -2032,6 +2041,48 @@
     /* =========================================================================
        7.3. INICIALIZAÇÃO DO BANCO DE DADOS E SINCRONIZAÇÃO EM TEMPO REAL
        ========================================================================= */
+    async function seedDefaultProductsIfAdmin() {
+      if (!db || !currentUser || currentUser.isAnonymous || hasSeededInitialProducts || !isProductsCollectionEmpty) {
+        return;
+      }
+      hasSeededInitialProducts = true;
+      try {
+        for (const prod of defaultProductsSeed) {
+          await setDoc(getPublicDoc('products', prod.id), prod);
+        }
+      } catch (err) {
+        hasSeededInitialProducts = false;
+        console.error('Erro ao inicializar catálogo padrão:', err);
+      }
+    }
+
+    function startAdminInboxListener() {
+      if (!db || !currentUser || currentUser.isAnonymous || inboxUnsubscribe) return;
+      inboxUnsubscribe = onSnapshot(
+        getPublicCollection('inbox'),
+        function (snapshot) {
+          const loadedInbox = snapshot.docs.map(function (docSnap) {
+            return Object.assign({ id: docSnap.id }, docSnap.data());
+          });
+          loadedInbox.sort(function (a, b) {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+          appState.inboxItems = loadedInbox;
+          renderAdminInbox();
+        },
+        function (error) {
+          console.error('Erro ao sincronizar mensagens/pedidos:', error);
+        }
+      );
+    }
+
+    function stopAdminInboxListener() {
+      if (inboxUnsubscribe) {
+        inboxUnsubscribe();
+        inboxUnsubscribe = null;
+      }
+    }
+
     async function initCloudDatabase() {
       if (!firebaseConfig) {
         updateDbStatusBadge('🟡 Modo Local (Sem Config)', false);
@@ -2043,68 +2094,60 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // 1. Autentica primeiro antes de qualquer consulta ao banco
+        // 1. Mantém sessão do lojista se já estiver logado; caso contrário autentica como visitante anônimo
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           currentUser = cred.user;
         } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
+          currentUser = await new Promise(function (resolve) {
+            const unsubscribe = onAuthStateChanged(auth, function (user) {
+              unsubscribe();
+              resolve(user);
+            });
+          });
+          if (!currentUser) {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
         }
 
         if (!currentUser) return;
+        appState.isAdminAuthenticated = !currentUser.isAnonymous;
         updateDbStatusBadge('🟢 Banco Sincronizado', true);
 
         // 2. Sincroniza Produtos em tempo real
         onSnapshot(
           getPublicCollection('products'),
           async function (snapshot) {
-            if (snapshot.empty && !hasSeededInitialProducts) {
-              hasSeededInitialProducts = true;
-              for (const prod of defaultProductsSeed) {
-                await setDoc(getPublicDoc('products', prod.id), prod);
-              }
+            isProductsCollectionEmpty = snapshot.empty;
+            if (snapshot.empty) {
+              await seedDefaultProductsIfAdmin();
               return;
             }
 
-            if (!snapshot.empty) {
-              const loadedProducts = snapshot.docs.map(function (docSnap) {
-                return Object.assign({ id: docSnap.id }, docSnap.data());
-              });
-              // Ordena em memória do mais recente para o mais antigo
-              loadedProducts.sort(function (a, b) {
-                return (b.createdAt || 0) - (a.createdAt || 0);
-              });
-              appState.products = loadedProducts;
-              syncCategoriesFromProducts();
-              renderCategoryPills();
-              populateCategorySelect();
-              filterAndRenderProducts();
-              renderAdminProductsList();
-            }
+            const loadedProducts = snapshot.docs.map(function (docSnap) {
+              return Object.assign({ id: docSnap.id }, docSnap.data());
+            });
+            // Ordena em memória do mais recente para o mais antigo
+            loadedProducts.sort(function (a, b) {
+              return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+            appState.products = loadedProducts;
+            syncCategoriesFromProducts();
+            renderCategoryPills();
+            populateCategorySelect();
+            filterAndRenderProducts();
+            renderAdminProductsList();
           },
           function (error) {
             console.error('Erro ao sincronizar produtos:', error);
           }
         );
 
-        // 3. Sincroniza Pedidos PIX e Mensagens de Orçamento em tempo real
-        onSnapshot(
-          getPublicCollection('inbox'),
-          function (snapshot) {
-            const loadedInbox = snapshot.docs.map(function (docSnap) {
-              return Object.assign({ id: docSnap.id }, docSnap.data());
-            });
-            loadedInbox.sort(function (a, b) {
-              return (b.createdAt || 0) - (a.createdAt || 0);
-            });
-            appState.inboxItems = loadedInbox;
-            renderAdminInbox();
-          },
-          function (error) {
-            console.error('Erro ao sincronizar mensagens/pedidos:', error);
-          }
-        );
+        // 3. Sincroniza Pedidos PIX e Mensagens apenas quando o lojista estiver autenticado
+        if (appState.isAdminAuthenticated) {
+          startAdminInboxListener();
+        }
 
         // 4. Sincroniza Configurações da Loja (WhatsApp, PIX, Pixels e Categorias)
         onSnapshot(
@@ -2796,26 +2839,91 @@
       if (appState.isAdminAuthenticated) {
         updatePortalVisibility();
       } else {
+        const errorEl = document.getElementById('login-error-msg');
+        if (errorEl) {
+          errorEl.textContent = '';
+          errorEl.classList.add('hidden');
+        }
         document.getElementById('admin-login-modal').classList.remove('hidden');
       }
     }
 
-    function fillDemoAdminCredentials() {
-      document.getElementById('login-email').value = 'diniz@3ddiniz.com.br';
-      document.getElementById('login-password').value = '3ddiniz2026';
-    }
-
-    function submitAdminLogin(event) {
+    async function submitAdminLogin(event) {
       event.preventDefault();
-      appState.isAdminAuthenticated = true;
-      closeModal('admin-login-modal');
-      updatePortalVisibility();
-      showToast('🔓 Bem-vindo ao Painel do Lojista!');
+      const emailInput = document.getElementById('login-email');
+      const passwordInput = document.getElementById('login-password');
+      const errorEl = document.getElementById('login-error-msg');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
+
+      if (!auth) {
+        const msg = 'Banco de dados indisponível. Verifique a conexão com o Firebase.';
+        if (errorEl) {
+          errorEl.textContent = msg;
+          errorEl.classList.remove('hidden');
+        }
+        showToast('⚠️ ' + msg);
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verificando...';
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        currentUser = cred.user;
+        appState.isAdminAuthenticated = true;
+        passwordInput.value = '';
+        closeModal('admin-login-modal');
+        startAdminInboxListener();
+        await seedDefaultProductsIfAdmin();
+        updatePortalVisibility();
+        showToast('🔓 Bem-vindo ao Painel do Lojista!');
+      } catch (err) {
+        console.error('Erro no login administrativo:', err);
+        let friendlyMsg = 'E-mail ou senha inválidos.';
+        if (err.code === 'auth/too-many-requests') {
+          friendlyMsg = 'Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.';
+        } else if (err.code === 'auth/operation-not-allowed') {
+          friendlyMsg = 'Ative o provedor E-mail/Senha no Firebase Authentication.';
+        } else if (err.code === 'auth/network-request-failed') {
+          friendlyMsg = 'Sem conexão com a internet. Tente novamente.';
+        }
+        if (errorEl) {
+          errorEl.textContent = friendlyMsg;
+          errorEl.classList.remove('hidden');
+        }
+        showToast('⚠️ ' + friendlyMsg);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Entrar no Painel';
+        }
+      }
     }
 
-    function logoutAdmin() {
+    async function logoutAdmin() {
       appState.isAdminAuthenticated = false;
+      stopAdminInboxListener();
       updatePortalVisibility();
+      if (auth) {
+        try {
+          await signOut(auth);
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        } catch (err) {
+          console.error('Erro ao encerrar sessão:', err);
+        }
+      }
       showToast('Você voltou para a vitrine da loja.');
     }
 
@@ -3184,7 +3292,6 @@
     window.confirmPixOrder = confirmPixOrder;
     window.checkoutViaWhatsApp = checkoutViaWhatsApp;
     window.submitAdminLogin = submitAdminLogin;
-    window.fillDemoAdminCredentials = fillDemoAdminCredentials;
     window.saveProductFromEditor = saveProductFromEditor;
     window.handleProductImageUpload = handleProductImageUpload;
     window.handleProductImageUrlInput = handleProductImageUrlInput;
