@@ -7,7 +7,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Diniz | Impressões 3D Personalizadas, Action Figures &amp; Peças Sob Medida</title>
-  <meta name="description" content="Transformamos suas ideias e arquivos 3D em peças reais de alta precisão. Compre peças a pronta entrega via PIX ou peça seu orçamento personalizado." />
+  <meta name="description" content="Transformamos suas ideias e projetos 3D em peças reais de alta precisão. Confira nosso catálogo ou peça seu orçamento personalizado." />
   <meta name="theme-color" content="#f8fafc" />
 
   <!-- Tags Open Graph para quando o link for compartilhado no Instagram ou WhatsApp -->
@@ -37,7 +37,7 @@
       --primary: #06b6d4;          /* Ciano principal */
       --primary-hover: #0891b2;    /* Ciano ao passar o mouse */
       --primary-text: #042f2e;     /* Texto escuro sobre botão ciano */
-      --success: #10b981;          /* Verde (WhatsApp / Pronta Entrega / PIX) */
+      --success: #10b981;          /* Verde (WhatsApp / Pronta Entrega) */
       --success-hover: #059669;
       --danger: #ef4444;           /* Vermelho (Excluir / Sair) */
       --warning: #f59e0b;          /* Amarelo (Avaliações / Sob encomenda) */
@@ -107,7 +107,7 @@
       display: none !important;
     }
 
-    /* Fonte monoespaçada para preços, códigos PIX e etiquetas técnicas */
+    /* Fonte monoespaçada para preços e etiquetas técnicas */
     .font-mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -655,7 +655,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 12px;
     }
 
@@ -845,7 +845,7 @@
 
     .dashboard-grid {
       display: grid;
-      grid-template-columns: 1.7fr 1fr;
+      grid-template-columns: 1fr;
       gap: 20px;
     }
 
@@ -867,25 +867,6 @@
     .chart-wrapper {
       width: 100%;
       height: 240px;
-    }
-
-    .pixel-log-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 230px;
-      overflow-y: auto;
-    }
-
-    .pixel-log-item {
-      padding: 9px 12px;
-      border-radius: var(--radius-md);
-      background-color: var(--bg-subtle);
-      font-size: 0.74rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     /* Lista de produtos no Painel Admin */
@@ -1007,7 +988,7 @@
       background-color: var(--bg-subtle);
     }
 
-    /* Carrinho e PIX */
+    /* Carrinho */
     .cart-item-row {
       display: flex;
       align-items: center;
@@ -1032,40 +1013,6 @@
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
       font-weight: 700;
-    }
-
-    .pix-box {
-      padding: 16px 22px;
-      background-color: rgba(6, 182, 212, 0.1);
-      border-top: 1px solid rgba(6, 182, 212, 0.25);
-    }
-
-    .pix-box-inner {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 12px;
-    }
-
-    .qr-box {
-      width: 124px;
-      height: 124px;
-      padding: 8px;
-      border-radius: 12px;
-      background-color: #ffffff;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      border: 1px solid var(--border-color);
-    }
-
-    .qr-box svg,
-    .qr-box img {
-      width: 100%;
-      height: 100%;
-      display: block;
     }
 
     /* Pré-visualização de imagem no Editor de Produto */
@@ -1283,30 +1230,20 @@
             <span class="contact-tag font-mono">ATENDIMENTO DIRETO</span>
             <h2 class="contact-title">Quer encomendar ou tirar uma dúvida?</h2>
             <p class="contact-text">
-              Tem uma ideia, foto de referência ou arquivo <code class="font-mono">.STL</code>? Envie os detalhes pelo formulário ao lado que retornamos rapidamente.
+              Tem uma ideia, projeto ou referência? Envie os detalhes pelo formulário ao lado que retornamos rapidamente pelo WhatsApp.
             </p>
           </div>
 
-          <!-- Coluna Direita: Formulário de Contato / Orçamento com Anexo -->
+          <!-- Coluna Direita: Formulário de Contato / Orçamento -->
           <form id="quote-form" onsubmit="submitCustomQuote(event)" class="quote-form">
             <div class="form-row-2">
               <input type="text" id="quote-name" required placeholder="Seu nome *" class="input-field" />
               <input type="tel" id="quote-whatsapp" required placeholder="Seu WhatsApp *" class="input-field" />
             </div>
 
-            <textarea id="quote-notes" rows="3" required placeholder="Descreva a peça que você precisa, cor ou link de referência... *" class="input-field"></textarea>
+            <textarea id="quote-notes" rows="3" required placeholder="Descreva a peça que você precisa, cor ou detalhes do pedido... *" class="input-field"></textarea>
 
             <div class="quote-actions-row">
-              <label for="quote-file-input" class="file-upload-label">
-                <svg width="16" height="16" fill="none" stroke="#06b6d4" stroke-width="2" viewBox="0 0 24 24">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-                <span id="quote-file-label">Anexar arquivo 3D ou foto</span>
-                <input id="quote-file-input" type="file" accept=".stl,.obj,.3mf,.zip,image/*" onchange="handleQuoteFileChange(event)" class="hidden" />
-              </label>
-
               <button type="submit" class="btn btn-primary">Enviar Mensagem</button>
             </div>
           </form>
@@ -1353,7 +1290,7 @@
         </div>
         <h2 style="font-size: 1.4rem; font-weight: 800;">Gestão &amp; Métricas • 3D Diniz</h2>
         <p style="font-size: 0.8rem; color: var(--text-muted);">
-          Área restrita para gerenciar produtos, pedidos PIX, mensagens e métricas do Instagram.
+          Área restrita para gerenciar produtos, pedidos e mensagens de clientes.
         </p>
       </div>
 
@@ -1375,7 +1312,7 @@
         📥 Pedidos &amp; Mensagens (<span id="admin-inbox-count">0</span>)
       </button>
       <button type="button" onclick="switchAdminSubTab('settings')" id="admin-sub-btn-settings" class="admin-tab-btn">
-        ⚙️ PIX, WhatsApp &amp; Pixels
+        ⚙️ Configurações da Loja
       </button>
     </div>
 
@@ -1390,17 +1327,17 @@
         <div class="kpi-card">
           <p class="kpi-label">Contatos &amp; Orçamentos</p>
           <p id="kpi-leads" class="kpi-value font-mono" style="color: var(--primary);">47</p>
-          <span class="kpi-sub">Via formulário e WhatsApp</span>
+          <span class="kpi-sub">Via formulário de contato</span>
         </div>
         <div class="kpi-card">
-          <p class="kpi-label">Pedidos via PIX</p>
+          <p class="kpi-label">Pedidos via WhatsApp</p>
           <p id="kpi-orders" class="kpi-value font-mono" style="color: var(--success);">19</p>
-          <span class="kpi-sub">Conversão: 5.1%</span>
+          <span class="kpi-sub">Enviados pela sacola</span>
         </div>
         <div class="kpi-card">
           <p class="kpi-label">Receita Estimada (Mês)</p>
           <p id="kpi-revenue" class="kpi-value font-mono">R$ 2.840</p>
-          <span class="kpi-sub">Ticket médio: R$ 149,50</span>
+          <span class="kpi-sub">Pedidos encaminhados no site</span>
         </div>
       </div>
 
@@ -1419,15 +1356,6 @@
           </div>
           <div id="analytics-chart" class="chart-wrapper"></div>
         </div>
-
-        <!-- Log ao vivo de eventos de rastreamento -->
-        <div class="panel-box">
-          <div class="panel-box-header">
-            <h3 style="font-size: 0.92rem; font-weight: 700;">Eventos GA4 &amp; Meta Pixel</h3>
-            <span class="admin-badge font-mono" style="margin: 0;">AO VIVO</span>
-          </div>
-          <div id="pixel-events-log" class="pixel-log-list font-mono"></div>
-        </div>
       </div>
     </div>
 
@@ -1445,15 +1373,15 @@
       </div>
     </div>
 
-    <!-- 4.5. ABA C: CAIXA DE ENTRADA DE PEDIDOS PIX E MENSAGENS -->
+    <!-- 4.5. ABA C: CAIXA DE ENTRADA DE PEDIDOS E MENSAGENS -->
     <div id="admin-sub-inbox" class="hidden">
       <div class="panel-box">
-        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 16px;">📥 Pedidos PIX &amp; Mensagens de Clientes</h3>
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 16px;">📥 Pedidos &amp; Mensagens de Clientes</h3>
         <div id="admin-orders-quotes-list" class="inbox-grid"></div>
       </div>
     </div>
 
-    <!-- 4.6. ABA D: CONFIGURAÇÕES DE PIX, WHATSAPP E PIXELS -->
+    <!-- 4.6. ABA D: CONFIGURAÇÕES DA LOJA (WHATSAPP) -->
     <div id="admin-sub-settings" class="hidden" style="max-width: 540px;">
       <form onsubmit="saveStoreSettings(event)" class="panel-box" style="display: flex; flex-direction: column; gap: 14px;">
         <h3 style="font-size: 1rem; font-weight: 700;">🔑 Configurações da Loja</h3>
@@ -1461,41 +1389,9 @@
         <div>
           <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">WhatsApp Comercial (DDI + DDD + Número)</label>
           <input type="text" id="cfg-whatsapp" placeholder="5522999999999" class="input-field font-mono" />
-        </div>
-
-        <div>
-          <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Chave PIX</label>
-          <input type="text" id="cfg-pix" placeholder="CPF, CNPJ, e-mail, aleatória ou +55DDDNUMERO" class="input-field font-mono" />
           <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px;">
-            Se a chave PIX for telefone, informe com +55 e DDD (ex.: +5522999999999).
+            Informe apenas números com 55 + DDD + número (ex.: 5522999999999). Os pedidos da sacola e dúvidas serão enviados para este WhatsApp.
           </p>
-        </div>
-
-        <div class="form-row-2">
-          <div>
-            <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Nome do Recebedor (PIX)</label>
-            <input type="text" id="cfg-pix-name" maxlength="25" placeholder="3D Diniz" class="input-field" />
-          </div>
-          <div>
-            <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Cidade (PIX)</label>
-            <input type="text" id="cfg-pix-city" maxlength="15" placeholder="Campos" class="input-field" />
-          </div>
-        </div>
-
-        <div class="form-row-2">
-          <div>
-            <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Google Analytics 4</label>
-            <input type="text" id="cfg-ga4" class="input-field font-mono" />
-          </div>
-          <div>
-            <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Meta Pixel ID</label>
-            <input type="text" id="cfg-pixel" class="input-field font-mono" />
-          </div>
-        </div>
-
-        <div>
-          <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Google Tag Manager (GTM)</label>
-          <input type="text" id="cfg-gtm" class="input-field font-mono" />
         </div>
 
         <button type="submit" class="btn btn-primary w-full">Salvar Configurações</button>
@@ -1504,7 +1400,7 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- 5. JANELAS MODAIS (DETALHES, SACOLA/PIX, LOGIN, EDITOR DE PRODUTO)    -->
+  <!-- 5. JANELAS MODAIS (DETALHES, SACOLA, LOGIN, EDITOR DE PRODUTO)        -->
   <!-- ===================================================================== -->
 
   <!-- 5.1. Modal: Detalhes do Produto -->
@@ -1514,7 +1410,7 @@
     </div>
   </div>
 
-  <!-- 5.2. Modal: Sacola de Compras & Pagamento PIX / WhatsApp -->
+  <!-- 5.2. Modal: Sacola de Compras & Fechamento no WhatsApp -->
   <div id="cart-modal" class="modal-backdrop hidden">
     <div class="modal-card animate-fade-up">
       <div class="modal-header">
@@ -1524,37 +1420,12 @@
 
       <div id="cart-items-container" class="modal-body"></div>
 
-      <!-- Caixa de Pagamento PIX (aparece ao clicar em "Pagar Online via PIX" ou "Pagar com PIX") -->
-      <div id="pix-checkout-box" class="pix-box hidden">
-        <div class="pix-box-inner" style="flex-wrap: wrap;">
-          <div id="pix-qr-container" class="qr-box"></div>
-          <div style="flex: 1; min-width: 210px;">
-            <p style="font-size: 0.82rem; font-weight: 700; color: var(--primary-hover);">Pagamento Instantâneo via PIX</p>
-            <p style="font-size: 0.72rem; color: var(--text-muted); margin: 2px 0 8px;">Escaneie o QR Code ou copie o código PIX abaixo no app do seu banco:</p>
-            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-              <input type="text" id="pix-copy-paste-code" readonly class="input-field font-mono" style="padding: 6px 8px; font-size: 0.68rem;" />
-              <button type="button" onclick="copyPixCode()" class="btn btn-sm btn-primary">Copiar</button>
-            </div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--text-muted);">
-              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                Chave: <strong id="pix-key-display" class="font-mono" style="color: var(--text-main);"></strong>
-              </span>
-              <button type="button" onclick="copyPixKeyOnly()" style="font-size: 0.72rem; font-weight: 700; color: var(--primary); flex-shrink: 0;">Copiar chave</button>
-            </div>
-          </div>
-        </div>
-        <button type="button" onclick="confirmPixOrder()" class="btn btn-sm btn-success w-full">✓ Já fiz o PIX • Confirmar Pedido</button>
-      </div>
-
       <div id="cart-footer" class="modal-footer">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <span style="font-size: 0.85rem; color: var(--text-muted);">Total do Pedido:</span>
           <span id="cart-total-price" class="font-mono" style="font-size: 1.2rem; font-weight: 800;">R$ 0,00</span>
         </div>
-        <div class="form-row-2">
-          <button type="button" onclick="showPixCheckout()" class="btn btn-sm btn-primary">💠 Pagar Online via PIX</button>
-          <button type="button" onclick="checkoutViaWhatsApp()" class="btn btn-sm btn-success">📲 Fechar no WhatsApp</button>
-        </div>
+        <button type="button" onclick="checkoutViaWhatsApp()" class="btn btn-sm btn-success w-full">📲 Finalizar Pedido no WhatsApp</button>
       </div>
     </div>
   </div>
@@ -1749,9 +1620,9 @@
         <button type="button" onclick="closeModal('privacy-modal')" class="icon-btn" style="width: 30px; height: 30px;">✕</button>
       </div>
       <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-        <p><strong>1. Coleta Mínima de Dados:</strong> Coletamos apenas nome, WhatsApp e arquivos de projeto enviados voluntariamente para fins de orçamento e entrega.</p>
-        <p><strong>2. Confidencialidade de Arquivos .STL:</strong> Seus modelos 3D são utilizados exclusivamente para a produção da sua peça.</p>
-        <p><strong>3. Métricas Anonimizadas:</strong> Utilizamos métricas de acesso para entender quais peças fazem mais sucesso no Instagram.</p>
+        <p><strong>1. Coleta Mínima de Dados:</strong> Coletamos apenas nome, WhatsApp e detalhes da solicitação enviados voluntariamente para fins de orçamento e atendimento.</p>
+        <p><strong>2. Uso das Informações:</strong> Seus dados são utilizados exclusivamente para responder ao seu pedido ou dúvida pelo WhatsApp.</p>
+        <p><strong>3. Métricas Anonimizadas:</strong> Utilizamos contadores agregados de visitas e pedidos para acompanhar o desempenho da loja.</p>
       </div>
       <button type="button" onclick="closeModal('privacy-modal')" class="btn btn-sm btn-primary w-full">Entendi</button>
     </div>
@@ -1938,47 +1809,14 @@
       categories: ['Action Figures', 'Decoração', 'Utilidades & Setup', 'Peças Técnicas', 'Personalizados'],
       cart: [],
       uploadedProductImages: ['', '', ''],
-      uploadedQuoteFileName: '',
 
       settings: {
-        whatsapp: '5522999999999',
-        pixKey: 'pagamentos@3ddiniz.com.br',
-        pixName: '3D Diniz',
-        pixCity: 'Campos',
-        ga4Id: 'G-3DDINIZ2026',
-        gtmId: 'GTM-DINIZ3D',
-        pixelId: '9845120394812'
+        whatsapp: '5522999999999'
       },
 
       products: [...defaultProductsSeed],
 
-      inboxItems: [
-        {
-          id: 'ord-101',
-          type: 'PIX',
-          customer: 'João Pedro (Instagram)',
-          summary: '1x Mascote Flamengo',
-          total: 'R$ 89,90',
-          status: 'Aguardando Conferência PIX',
-          time: 'Hoje, 15:42',
-          createdAt: 1700000002
-        },
-        {
-          id: 'quo-204',
-          type: 'ORÇAMENTO',
-          customer: 'Fernanda Alves',
-          summary: 'Arquivo: trofeu_personalizado.stl • Peça personalizada',
-          total: 'Sob Consulta',
-          status: 'Novo Contato',
-          time: 'Hoje, 14:10',
-          createdAt: 1700000001
-        }
-      ],
-
-      pixelLogs: [
-        { event: 'page_view', source: 'Vitrine Online', time: 'Agora' },
-        { event: 'view_item_list', source: 'Vitrine Principal', time: 'Agora' }
-      ],
+      inboxItems: [],
 
       analyticsSeries: [
         { day: 'Seg', visits: 142, conversions: 6 },
@@ -2163,12 +2001,12 @@
           }
         );
 
-        // 3. Sincroniza Pedidos PIX e Mensagens apenas quando o lojista estiver autenticado
+        // 3. Sincroniza Pedidos e Mensagens apenas quando o lojista estiver autenticado
         if (appState.isAdminAuthenticated) {
           startAdminInboxListener();
         }
 
-        // 4. Sincroniza Configurações da Loja (WhatsApp, PIX, Pixels e Categorias)
+        // 4. Sincroniza Configurações da Loja (WhatsApp e Categorias)
         onSnapshot(
           getPublicDoc('settings', 'main'),
           function (docSnap) {
@@ -2290,55 +2128,12 @@
     }
 
     /* =========================================================================
-       7.6. INTEGRAÇÃO COM WHATSAPP E REGISTRO DE EVENTOS (GA4 / PIXEL)
+       7.6. INTEGRAÇÃO COM WHATSAPP
        ========================================================================= */
     function openDirectWhatsApp(customMessage) {
       const cleanPhone = (appState.settings.whatsapp || '5522999999999').replace(/\D/g, '');
       const encodedText = encodeURIComponent(customMessage || 'Olá Diniz! Vim pelo seu site e gostaria de fazer um pedido.');
-      trackAnalyticsEvent('contact_whatsapp', customMessage ? customMessage.slice(0, 32) : 'WhatsApp');
       window.open('https://wa.me/' + cleanPhone + '?text=' + encodedText, '_blank', 'noopener,noreferrer');
-    }
-
-    function trackAnalyticsEvent(eventName, sourceDetail) {
-      const now = new Date();
-      const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-
-      appState.pixelLogs.unshift({
-        event: eventName,
-        source: sourceDetail || 'Vitrine',
-        time: timeStr
-      });
-
-      if (appState.pixelLogs.length > 20) {
-        appState.pixelLogs.pop();
-      }
-      renderPixelLogs();
-
-      try {
-        if (typeof window.gtag === 'function') {
-          window.gtag('event', eventName, { event_label: sourceDetail });
-        }
-        if (typeof window.fbq === 'function') {
-          window.fbq('trackCustom', eventName, { detail: sourceDetail });
-        }
-      } catch (e) {}
-    }
-
-    function renderPixelLogs() {
-      const container = document.getElementById('pixel-events-log');
-      if (!container) return;
-
-      container.innerHTML = appState.pixelLogs.map(function (log) {
-        return (
-          '<div class="pixel-log-item">' +
-            '<div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-              '<strong style="color: var(--primary);">' + log.event + '</strong>' +
-              '<span style="color: var(--text-muted);"> • ' + log.source + '</span>' +
-            '</div>' +
-            '<span style="color: var(--text-muted); font-size: 0.68rem;">' + log.time + '</span>' +
-          '</div>'
-        );
-      }).join('');
     }
 
     /* =========================================================================
@@ -2490,7 +2285,6 @@
       appState.selectedCategory = category;
       renderCategoryPills();
       filterAndRenderProducts();
-      trackAnalyticsEvent('filter_category', category);
     }
 
     function resetFilters() {
@@ -2561,7 +2355,6 @@
       const prod = appState.products.find(function (p) { return p.id === productId; });
       if (!prod) return;
 
-      trackAnalyticsEvent('view_item', prod.name);
       const formattedPrice = Number(prod.price || 0).toFixed(2).replace('.', ',');
       const images = getProductImages(prod);
       const mainImage = images[0] || 'https://placehold.co/600x450/f1f5f9/0891b2?text=3D+Diniz';
@@ -2599,8 +2392,7 @@
                 '<span style="font-size: 0.78rem; color: var(--text-muted);">Valor unitário:</span>' +
                 '<span class="font-mono" style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">R$ ' + formattedPrice + '</span>' +
               '</div>' +
-              '<button type="button" onclick="payProductWithPix(\'' + prod.id + '\')" class="btn btn-sm btn-primary w-full">💠 Pagar com PIX (QR Code ou Copia e Cola)</button>' +
-              '<button type="button" onclick="addToCart(\'' + prod.id + '\'); closeModal(\'product-detail-modal\'); openCartModal();" class="btn btn-sm btn-subtle w-full">🛒 Adicionar à Sacola</button>' +
+              '<button type="button" onclick="addToCart(\'' + prod.id + '\'); closeModal(\'product-detail-modal\'); openCartModal();" class="btn btn-sm btn-primary w-full">🛒 Comprar Agora</button>' +
               '<button type="button" onclick="openDirectWhatsApp(\'Olá Diniz! Tenho interesse na peça: ' + prod.name + ' (R$ ' + formattedPrice + ').\')" class="btn btn-sm btn-success w-full">Tirar Dúvida no WhatsApp</button>' +
             '</div>' +
           '</div>' +
@@ -2610,7 +2402,7 @@
     }
 
     /* =========================================================================
-       7.9. SACOLA DE COMPRAS E CHECKOUT (PIX COPIA E COLA / WHATSAPP)
+       7.9. SACOLA DE COMPRAS E CHECKOUT VIA WHATSAPP
        ========================================================================= */
     function updateCartBadge() {
       const badge = document.getElementById('cart-badge');
@@ -2630,7 +2422,6 @@
       }
 
       updateCartBadge();
-      trackAnalyticsEvent('add_to_cart', prod.name);
       showToast('🛒 "' + prod.name + '" adicionado à sacola!');
     }
 
@@ -2645,35 +2436,11 @@
 
       updateCartBadge();
       renderCartItems();
-
-      const pixBox = document.getElementById('pix-checkout-box');
-      if (pixBox && !pixBox.classList.contains('hidden') && appState.cart.length > 0) {
-        showPixCheckout();
-      }
     }
 
-    function openCartModal(openPix) {
-      document.getElementById('pix-checkout-box').classList.add('hidden');
+    function openCartModal() {
       renderCartItems();
       document.getElementById('cart-modal').classList.remove('hidden');
-      if (openPix === true && appState.cart.length > 0) {
-        showPixCheckout();
-      }
-    }
-
-    function payProductWithPix(productId) {
-      const prod = appState.products.find(function (p) { return p.id === productId; });
-      if (!prod) return;
-
-      const existingItem = appState.cart.find(function (item) { return item.product.id === productId; });
-      if (!existingItem) {
-        appState.cart.push({ product: prod, qty: 1 });
-        updateCartBadge();
-        trackAnalyticsEvent('add_to_cart', prod.name);
-      }
-
-      closeModal('product-detail-modal');
-      openCartModal(true);
     }
 
     function renderCartItems() {
@@ -2689,7 +2456,6 @@
           '</div>';
         totalEl.textContent = 'R$ 0,00';
         footerEl.classList.add('hidden');
-        document.getElementById('pix-checkout-box').classList.add('hidden');
         return;
       }
 
@@ -2718,174 +2484,6 @@
       totalEl.textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
     }
 
-    let qrGeneratorFactory = null;
-
-    function formatPixTlv(id, value) {
-      const str = String(value);
-      return id + String(str.length).padStart(2, '0') + str;
-    }
-
-    function sanitizePixText(text, maxLen, fallback) {
-      const cleaned = String(text || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-zA-Z0-9 ]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toUpperCase()
-        .slice(0, maxLen);
-      return cleaned || fallback;
-    }
-
-    function computePixCrc16(payload) {
-      let crc = 0xFFFF;
-      for (let i = 0; i < payload.length; i++) {
-        crc ^= (payload.charCodeAt(i) & 0xFF) << 8;
-        for (let bit = 0; bit < 8; bit++) {
-          if ((crc & 0x8000) !== 0) {
-            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
-          } else {
-            crc = (crc << 1) & 0xFFFF;
-          }
-        }
-      }
-      return crc.toString(16).toUpperCase().padStart(4, '0');
-    }
-
-    function buildPixPayload(pixKey, amount, merchantName, merchantCity) {
-      const cleanKey = String(pixKey || '').trim();
-      const merchantAccountInfo =
-        formatPixTlv('00', 'br.gov.bcb.pix') +
-        formatPixTlv('01', cleanKey);
-
-      const amountValue = Number(amount) > 0 ? formatPixTlv('54', Number(amount).toFixed(2)) : '';
-      const payloadWithoutCrc =
-        formatPixTlv('00', '01') +
-        formatPixTlv('26', merchantAccountInfo) +
-        formatPixTlv('52', '0000') +
-        formatPixTlv('53', '986') +
-        amountValue +
-        formatPixTlv('58', 'BR') +
-        formatPixTlv('59', sanitizePixText(merchantName, 25, '3D DINIZ')) +
-        formatPixTlv('60', sanitizePixText(merchantCity, 15, 'BRASIL')) +
-        formatPixTlv('62', formatPixTlv('05', '***')) +
-        '6304';
-
-      return payloadWithoutCrc + computePixCrc16(payloadWithoutCrc);
-    }
-
-    async function renderPixQrCode(pixPayload) {
-      const container = document.getElementById('pix-qr-container');
-      if (!container) return;
-
-      try {
-        if (!qrGeneratorFactory) {
-          const mod = await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
-          qrGeneratorFactory = mod.default || mod;
-        }
-        if (typeof qrGeneratorFactory === 'function') {
-          const qr = qrGeneratorFactory(0, 'M');
-          qr.addData(pixPayload);
-          qr.make();
-          const count = qr.getModuleCount();
-          let rects = '';
-          for (let r = 0; r < count; r++) {
-            for (let c = 0; c < count; c++) {
-              if (qr.isDark(r, c)) {
-                rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1" />';
-              }
-            }
-          }
-          container.innerHTML =
-            '<svg viewBox="0 0 ' + count + ' ' + count + '" width="100%" height="100%" shape-rendering="crispEdges" fill="#0f172a">' +
-              rects +
-            '</svg>';
-          return;
-        }
-      } catch (err) {
-        console.warn('Usando gerador alternativo de QR Code:', err);
-      }
-
-      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=' + encodeURIComponent(pixPayload);
-      container.innerHTML = '<img src="' + qrUrl + '" alt="QR Code PIX" />';
-    }
-
-    function showPixCheckout() {
-      if (appState.cart.length === 0) return;
-
-      const pixKey = (appState.settings.pixKey || '').trim();
-      if (!pixKey) {
-        showToast('⚠️ Chave PIX não configurada no Painel do Lojista.');
-        return;
-      }
-
-      const total = appState.cart.reduce(function (sum, item) { return sum + item.product.price * item.qty; }, 0);
-      const pixPayload = buildPixPayload(
-        pixKey,
-        total,
-        appState.settings.pixName || '3D Diniz',
-        appState.settings.pixCity || 'Campos'
-      );
-
-      document.getElementById('pix-copy-paste-code').value = pixPayload;
-      document.getElementById('pix-key-display').textContent = pixKey;
-      document.getElementById('pix-checkout-box').classList.remove('hidden');
-      renderPixQrCode(pixPayload);
-      trackAnalyticsEvent('begin_checkout_pix', 'R$ ' + total.toFixed(2));
-    }
-
-    function copyPixCode() {
-      const code = document.getElementById('pix-copy-paste-code').value;
-      if (!code) return;
-      copyTextToClipboard(code);
-      showToast('💠 Código PIX Copia e Cola copiado!');
-    }
-
-    function copyPixKeyOnly() {
-      const pixKey = (appState.settings.pixKey || '').trim();
-      if (!pixKey) return;
-      copyTextToClipboard(pixKey);
-      showToast('🔑 Chave PIX copiada!');
-    }
-
-    async function confirmPixOrder() {
-      if (appState.cart.length === 0) return;
-
-      const total = appState.cart.reduce(function (sum, item) { return sum + item.product.price * item.qty; }, 0);
-      const summary = appState.cart.map(function (item) { return item.qty + 'x ' + item.product.name; }).join(', ');
-      const newOrder = {
-        id: 'ord-' + Date.now(),
-        type: 'PIX',
-        customer: 'Cliente Loja Online (PIX)',
-        summary: summary,
-        total: 'R$ ' + total.toFixed(2).replace('.', ','),
-        status: 'PIX Confirmado pelo Cliente',
-        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        createdAt: Date.now()
-      };
-
-      // Salva o pedido no banco de dados em nuvem
-      if (db && currentUser) {
-        try {
-          await setDoc(getPublicDoc('inbox', newOrder.id), newOrder);
-          await setDoc(getPublicDoc('analytics', 'summary'), {
-            orders: increment(1),
-            revenue: increment(total)
-          }, { merge: true });
-        } catch (err) {
-          console.error('Erro ao salvar pedido PIX:', err);
-        }
-      } else {
-        appState.inboxItems.unshift(newOrder);
-      }
-
-      trackAnalyticsEvent('purchase_pix', 'R$ ' + total.toFixed(2));
-      appState.cart = [];
-      updateCartBadge();
-      closeModal('cart-modal');
-      showToast('🎉 Pedido registrado no sistema! Envie o comprovante no WhatsApp se desejar.');
-    }
-
     async function checkoutViaWhatsApp() {
       if (appState.cart.length === 0) return;
 
@@ -2908,7 +2506,10 @@
       if (db && currentUser) {
         try {
           await setDoc(getPublicDoc('inbox', newOrder.id), newOrder);
-          await setDoc(getPublicDoc('analytics', 'summary'), { leads: increment(1) }, { merge: true });
+          await setDoc(getPublicDoc('analytics', 'summary'), {
+            orders: increment(1),
+            revenue: increment(total)
+          }, { merge: true });
         } catch (err) {
           console.error('Erro ao registrar pedido WhatsApp:', err);
         }
@@ -2926,20 +2527,11 @@
     /* =========================================================================
        7.10. FORMULÁRIO DE CONTATO E ORÇAMENTO PERSONALIZADO
        ========================================================================= */
-    function handleQuoteFileChange(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      appState.uploadedQuoteFileName = file.name;
-      document.getElementById('quote-file-label').textContent = '📎 ' + file.name;
-      showToast('Arquivo anexado!');
-    }
-
     async function submitCustomQuote(event) {
       event.preventDefault();
       const name = document.getElementById('quote-name').value.trim();
       const whatsapp = document.getElementById('quote-whatsapp').value.trim();
       const notes = document.getElementById('quote-notes').value.trim();
-      const fileInfo = appState.uploadedQuoteFileName ? ' • Arquivo: ' + appState.uploadedQuoteFileName : '';
 
       const newQuote = {
         id: 'msg-' + Date.now(),
@@ -2947,7 +2539,7 @@
         customer: name + ' (' + whatsapp + ')',
         customerName: name,
         customerWhatsapp: whatsapp,
-        summary: notes + fileInfo,
+        summary: notes,
         total: 'Sob Consulta',
         status: 'Novo Contato',
         time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
@@ -2965,10 +2557,7 @@
         appState.inboxItems.unshift(newQuote);
       }
 
-      trackAnalyticsEvent('generate_lead_contact', name);
       event.target.reset();
-      appState.uploadedQuoteFileName = '';
-      document.getElementById('quote-file-label').textContent = 'Anexar arquivo 3D ou foto';
       showToast('✅ Mensagem salva e enviada! Responderemos em breve no seu WhatsApp.');
     }
 
@@ -3100,12 +2689,6 @@
       if (subTab === 'inbox') renderAdminInbox();
       if (subTab === 'settings') {
         document.getElementById('cfg-whatsapp').value = appState.settings.whatsapp || '';
-        document.getElementById('cfg-pix').value = appState.settings.pixKey || '';
-        document.getElementById('cfg-pix-name').value = appState.settings.pixName || '3D Diniz';
-        document.getElementById('cfg-pix-city').value = appState.settings.pixCity || 'Campos';
-        document.getElementById('cfg-ga4').value = appState.settings.ga4Id || '';
-        document.getElementById('cfg-gtm').value = appState.settings.gtmId || '';
-        document.getElementById('cfg-pixel').value = appState.settings.pixelId || '';
       }
     }
 
@@ -3375,7 +2958,7 @@
       if (!container) return;
 
       if (appState.inboxItems.length === 0) {
-        container.innerHTML = '<p style="font-size: 0.82rem; color: var(--text-muted);">Nenhum pedido PIX ou mensagem de cliente no momento.</p>';
+        container.innerHTML = '<p style="font-size: 0.82rem; color: var(--text-muted);">Nenhum pedido ou mensagem de cliente no momento.</p>';
         return;
       }
 
@@ -3441,16 +3024,10 @@
     async function saveStoreSettings(event) {
       event.preventDefault();
       appState.settings.whatsapp = document.getElementById('cfg-whatsapp').value.trim();
-      appState.settings.pixKey = document.getElementById('cfg-pix').value.trim();
-      appState.settings.pixName = document.getElementById('cfg-pix-name').value.trim() || '3D Diniz';
-      appState.settings.pixCity = document.getElementById('cfg-pix-city').value.trim() || 'Campos';
-      appState.settings.ga4Id = document.getElementById('cfg-ga4').value.trim();
-      appState.settings.gtmId = document.getElementById('cfg-gtm').value.trim();
-      appState.settings.pixelId = document.getElementById('cfg-pixel').value.trim();
 
       if (db && currentUser) {
         try {
-          await setDoc(getPublicDoc('settings', 'main'), appState.settings, { merge: true });
+          await setDoc(getPublicDoc('settings', 'main'), { whatsapp: appState.settings.whatsapp }, { merge: true });
         } catch (err) {
           console.error('Erro ao salvar configurações:', err);
           showToast('⚠️ Erro ao salvar configurações no banco de dados.');
@@ -3503,7 +3080,6 @@
     window.resetFilters = resetFilters;
     window.openDirectWhatsApp = openDirectWhatsApp;
     window.submitCustomQuote = submitCustomQuote;
-    window.handleQuoteFileChange = handleQuoteFileChange;
     window.openPrivacyModal = openPrivacyModal;
     window.handleAdminAccess = handleAdminAccess;
     window.acceptLgpd = acceptLgpd;
@@ -3512,12 +3088,7 @@
     window.switchAdminSubTab = switchAdminSubTab;
     window.saveStoreSettings = saveStoreSettings;
     window.closeModal = closeModal;
-    window.showPixCheckout = showPixCheckout;
-    window.copyPixCode = copyPixCode;
-    window.copyPixKeyOnly = copyPixKeyOnly;
-    window.confirmPixOrder = confirmPixOrder;
     window.checkoutViaWhatsApp = checkoutViaWhatsApp;
-    window.payProductWithPix = payProductWithPix;
     window.openCustomerWhatsApp = openCustomerWhatsApp;
     window.submitAdminLogin = submitAdminLogin;
     window.saveProductFromEditor = saveProductFromEditor;
@@ -3542,7 +3113,6 @@
       populateCategorySelect();
       renderCategoryPills();
       filterAndRenderProducts();
-      renderPixelLogs();
       renderAdminProductsList();
       renderAdminInbox();
       initCloudDatabase();
