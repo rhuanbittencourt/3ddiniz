@@ -1048,13 +1048,24 @@
     }
 
     .qr-box {
-      width: 84px;
-      height: 84px;
-      padding: 6px;
+      width: 124px;
+      height: 124px;
+      padding: 8px;
       border-radius: 12px;
       background-color: #ffffff;
       color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+      border: 1px solid var(--border-color);
+    }
+
+    .qr-box svg,
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     /* Pré-visualização de imagem no Editor de Produto */
@@ -1449,12 +1460,26 @@
 
         <div>
           <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">WhatsApp Comercial (DDI + DDD + Número)</label>
-          <input type="text" id="cfg-whatsapp" class="input-field font-mono" />
+          <input type="text" id="cfg-whatsapp" placeholder="5522999999999" class="input-field font-mono" />
         </div>
 
         <div>
           <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Chave PIX</label>
-          <input type="text" id="cfg-pix" class="input-field font-mono" />
+          <input type="text" id="cfg-pix" placeholder="CPF, CNPJ, e-mail, aleatória ou +55DDDNUMERO" class="input-field font-mono" />
+          <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px;">
+            Se a chave PIX for telefone, informe com +55 e DDD (ex.: +5522999999999).
+          </p>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Nome do Recebedor (PIX)</label>
+            <input type="text" id="cfg-pix-name" maxlength="25" placeholder="3D Diniz" class="input-field" />
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px;">Cidade (PIX)</label>
+            <input type="text" id="cfg-pix-city" maxlength="15" placeholder="Campos" class="input-field" />
+          </div>
         </div>
 
         <div class="form-row-2">
@@ -1499,30 +1524,22 @@
 
       <div id="cart-items-container" class="modal-body"></div>
 
-      <!-- Caixa de Pagamento PIX (aparece ao clicar em "Pagar Online via PIX") -->
+      <!-- Caixa de Pagamento PIX (aparece ao clicar em "Pagar Online via PIX" ou "Pagar com PIX") -->
       <div id="pix-checkout-box" class="pix-box hidden">
-        <div class="pix-box-inner">
-          <div class="qr-box">
-            <svg viewBox="0 0 100 100" width="100%" height="100%" fill="currentColor">
-              <rect x="10" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="6"/>
-              <rect x="17" y="17" width="11" height="11"/>
-              <rect x="65" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="6"/>
-              <rect x="72" y="17" width="11" height="11"/>
-              <rect x="10" y="65" width="25" height="25" fill="none" stroke="currentColor" stroke-width="6"/>
-              <rect x="17" y="72" width="11" height="11"/>
-              <rect x="45" y="15" width="10" height="10"/>
-              <rect x="45" y="45" width="12" height="12"/>
-              <rect x="65" y="45" width="10" height="10"/>
-              <rect x="80" y="65" width="10" height="25"/>
-              <rect x="45" y="75" width="25" height="10"/>
-            </svg>
-          </div>
-          <div style="flex: 1; min-width: 0;">
-            <p style="font-size: 0.8rem; font-weight: 700; color: var(--primary-hover);">Pagamento Instantâneo via PIX</p>
-            <p style="font-size: 0.72rem; color: var(--text-muted); margin: 2px 0 8px;">Copie o código abaixo e pague no app do seu banco:</p>
-            <div style="display: flex; gap: 6px;">
+        <div class="pix-box-inner" style="flex-wrap: wrap;">
+          <div id="pix-qr-container" class="qr-box"></div>
+          <div style="flex: 1; min-width: 210px;">
+            <p style="font-size: 0.82rem; font-weight: 700; color: var(--primary-hover);">Pagamento Instantâneo via PIX</p>
+            <p style="font-size: 0.72rem; color: var(--text-muted); margin: 2px 0 8px;">Escaneie o QR Code ou copie o código PIX abaixo no app do seu banco:</p>
+            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
               <input type="text" id="pix-copy-paste-code" readonly class="input-field font-mono" style="padding: 6px 8px; font-size: 0.68rem;" />
               <button type="button" onclick="copyPixCode()" class="btn btn-sm btn-primary">Copiar</button>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--text-muted);">
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                Chave: <strong id="pix-key-display" class="font-mono" style="color: var(--text-main);"></strong>
+              </span>
+              <button type="button" onclick="copyPixKeyOnly()" style="font-size: 0.72rem; font-weight: 700; color: var(--primary); flex-shrink: 0;">Copiar chave</button>
             </div>
           </div>
         </div>
@@ -1926,6 +1943,8 @@
       settings: {
         whatsapp: '5522999999999',
         pixKey: 'pagamentos@3ddiniz.com.br',
+        pixName: '3D Diniz',
+        pixCity: 'Campos',
         ga4Id: 'G-3DDINIZ2026',
         gtmId: 'GTM-DINIZ3D',
         pixelId: '9845120394812'
@@ -2580,7 +2599,8 @@
                 '<span style="font-size: 0.78rem; color: var(--text-muted);">Valor unitário:</span>' +
                 '<span class="font-mono" style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">R$ ' + formattedPrice + '</span>' +
               '</div>' +
-              '<button type="button" onclick="addToCart(\'' + prod.id + '\'); closeModal(\'product-detail-modal\'); openCartModal();" class="btn btn-sm btn-primary w-full">🛒 Comprar Agora (PIX ou WhatsApp)</button>' +
+              '<button type="button" onclick="payProductWithPix(\'' + prod.id + '\')" class="btn btn-sm btn-primary w-full">💠 Pagar com PIX (QR Code ou Copia e Cola)</button>' +
+              '<button type="button" onclick="addToCart(\'' + prod.id + '\'); closeModal(\'product-detail-modal\'); openCartModal();" class="btn btn-sm btn-subtle w-full">🛒 Adicionar à Sacola</button>' +
               '<button type="button" onclick="openDirectWhatsApp(\'Olá Diniz! Tenho interesse na peça: ' + prod.name + ' (R$ ' + formattedPrice + ').\')" class="btn btn-sm btn-success w-full">Tirar Dúvida no WhatsApp</button>' +
             '</div>' +
           '</div>' +
@@ -2625,12 +2645,35 @@
 
       updateCartBadge();
       renderCartItems();
+
+      const pixBox = document.getElementById('pix-checkout-box');
+      if (pixBox && !pixBox.classList.contains('hidden') && appState.cart.length > 0) {
+        showPixCheckout();
+      }
     }
 
-    function openCartModal() {
+    function openCartModal(openPix) {
       document.getElementById('pix-checkout-box').classList.add('hidden');
       renderCartItems();
       document.getElementById('cart-modal').classList.remove('hidden');
+      if (openPix === true && appState.cart.length > 0) {
+        showPixCheckout();
+      }
+    }
+
+    function payProductWithPix(productId) {
+      const prod = appState.products.find(function (p) { return p.id === productId; });
+      if (!prod) return;
+
+      const existingItem = appState.cart.find(function (item) { return item.product.id === productId; });
+      if (!existingItem) {
+        appState.cart.push({ product: prod, qty: 1 });
+        updateCartBadge();
+        trackAnalyticsEvent('add_to_cart', prod.name);
+      }
+
+      closeModal('product-detail-modal');
+      openCartModal(true);
     }
 
     function renderCartItems() {
@@ -2675,15 +2718,119 @@
       totalEl.textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
     }
 
+    let qrGeneratorFactory = null;
+
+    function formatPixTlv(id, value) {
+      const str = String(value);
+      return id + String(str.length).padStart(2, '0') + str;
+    }
+
+    function sanitizePixText(text, maxLen, fallback) {
+      const cleaned = String(text || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9 ]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase()
+        .slice(0, maxLen);
+      return cleaned || fallback;
+    }
+
+    function computePixCrc16(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= (payload.charCodeAt(i) & 0xFF) << 8;
+        for (let bit = 0; bit < 8; bit++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function buildPixPayload(pixKey, amount, merchantName, merchantCity) {
+      const cleanKey = String(pixKey || '').trim();
+      const merchantAccountInfo =
+        formatPixTlv('00', 'br.gov.bcb.pix') +
+        formatPixTlv('01', cleanKey);
+
+      const amountValue = Number(amount) > 0 ? formatPixTlv('54', Number(amount).toFixed(2)) : '';
+      const payloadWithoutCrc =
+        formatPixTlv('00', '01') +
+        formatPixTlv('26', merchantAccountInfo) +
+        formatPixTlv('52', '0000') +
+        formatPixTlv('53', '986') +
+        amountValue +
+        formatPixTlv('58', 'BR') +
+        formatPixTlv('59', sanitizePixText(merchantName, 25, '3D DINIZ')) +
+        formatPixTlv('60', sanitizePixText(merchantCity, 15, 'BRASIL')) +
+        formatPixTlv('62', formatPixTlv('05', '***')) +
+        '6304';
+
+      return payloadWithoutCrc + computePixCrc16(payloadWithoutCrc);
+    }
+
+    async function renderPixQrCode(pixPayload) {
+      const container = document.getElementById('pix-qr-container');
+      if (!container) return;
+
+      try {
+        if (!qrGeneratorFactory) {
+          const mod = await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
+          qrGeneratorFactory = mod.default || mod;
+        }
+        if (typeof qrGeneratorFactory === 'function') {
+          const qr = qrGeneratorFactory(0, 'M');
+          qr.addData(pixPayload);
+          qr.make();
+          const count = qr.getModuleCount();
+          let rects = '';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1" />';
+              }
+            }
+          }
+          container.innerHTML =
+            '<svg viewBox="0 0 ' + count + ' ' + count + '" width="100%" height="100%" shape-rendering="crispEdges" fill="#0f172a">' +
+              rects +
+            '</svg>';
+          return;
+        }
+      } catch (err) {
+        console.warn('Usando gerador alternativo de QR Code:', err);
+      }
+
+      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=' + encodeURIComponent(pixPayload);
+      container.innerHTML = '<img src="' + qrUrl + '" alt="QR Code PIX" />';
+    }
+
     function showPixCheckout() {
       if (appState.cart.length === 0) return;
 
+      const pixKey = (appState.settings.pixKey || '').trim();
+      if (!pixKey) {
+        showToast('⚠️ Chave PIX não configurada no Painel do Lojista.');
+        return;
+      }
+
       const total = appState.cart.reduce(function (sum, item) { return sum + item.product.price * item.qty; }, 0);
-      const pixKey = appState.settings.pixKey || 'pagamentos@3ddiniz.com.br';
-      const pixPayload = '00020126580014BR.GOV.BCB.PIX01' + String(pixKey.length).padStart(2, '0') + pixKey + '520400005303986540' + total.toFixed(2) + '5802BR59083DDINIZ6009CAMPOSRJ62070503***6304A1B2';
+      const pixPayload = buildPixPayload(
+        pixKey,
+        total,
+        appState.settings.pixName || '3D Diniz',
+        appState.settings.pixCity || 'Campos'
+      );
 
       document.getElementById('pix-copy-paste-code').value = pixPayload;
+      document.getElementById('pix-key-display').textContent = pixKey;
       document.getElementById('pix-checkout-box').classList.remove('hidden');
+      renderPixQrCode(pixPayload);
       trackAnalyticsEvent('begin_checkout_pix', 'R$ ' + total.toFixed(2));
     }
 
@@ -2692,6 +2839,13 @@
       if (!code) return;
       copyTextToClipboard(code);
       showToast('💠 Código PIX Copia e Cola copiado!');
+    }
+
+    function copyPixKeyOnly() {
+      const pixKey = (appState.settings.pixKey || '').trim();
+      if (!pixKey) return;
+      copyTextToClipboard(pixKey);
+      showToast('🔑 Chave PIX copiada!');
     }
 
     async function confirmPixOrder() {
@@ -2791,6 +2945,8 @@
         id: 'msg-' + Date.now(),
         type: 'CONTATO',
         customer: name + ' (' + whatsapp + ')',
+        customerName: name,
+        customerWhatsapp: whatsapp,
         summary: notes + fileInfo,
         total: 'Sob Consulta',
         status: 'Novo Contato',
@@ -2943,11 +3099,13 @@
       if (subTab === 'products') renderAdminProductsList();
       if (subTab === 'inbox') renderAdminInbox();
       if (subTab === 'settings') {
-        document.getElementById('cfg-whatsapp').value = appState.settings.whatsapp;
-        document.getElementById('cfg-pix').value = appState.settings.pixKey;
-        document.getElementById('cfg-ga4').value = appState.settings.ga4Id;
-        document.getElementById('cfg-gtm').value = appState.settings.gtmId;
-        document.getElementById('cfg-pixel').value = appState.settings.pixelId;
+        document.getElementById('cfg-whatsapp').value = appState.settings.whatsapp || '';
+        document.getElementById('cfg-pix').value = appState.settings.pixKey || '';
+        document.getElementById('cfg-pix-name').value = appState.settings.pixName || '3D Diniz';
+        document.getElementById('cfg-pix-city').value = appState.settings.pixCity || 'Campos';
+        document.getElementById('cfg-ga4').value = appState.settings.ga4Id || '';
+        document.getElementById('cfg-gtm').value = appState.settings.gtmId || '';
+        document.getElementById('cfg-pixel').value = appState.settings.pixelId || '';
       }
     }
 
@@ -3162,6 +3320,55 @@
       }).join('');
     }
 
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeBrazilWhatsApp(rawPhone) {
+      let digits = String(rawPhone || '').replace(/\D/g, '');
+      if (!digits || digits.length < 8) return '';
+      if (digits.startsWith('0') && digits.length >= 11) {
+        digits = digits.replace(/^0+/, '');
+      }
+      if (!digits.startsWith('55') && (digits.length === 10 || digits.length === 11)) {
+        digits = '55' + digits;
+      }
+      return digits;
+    }
+
+    function extractCustomerWhatsapp(item) {
+      if (item && item.customerWhatsapp) {
+        return normalizeBrazilWhatsApp(item.customerWhatsapp);
+      }
+      if (item && item.customer) {
+        const match = String(item.customer).match(/\(([^)]+)\)/);
+        if (match && match[1].replace(/\D/g, '').length >= 8) {
+          return normalizeBrazilWhatsApp(match[1]);
+        }
+      }
+      return '';
+    }
+
+    function openCustomerWhatsApp(itemId) {
+      const item = appState.inboxItems.find(function (i) { return i.id === itemId; });
+      if (!item) return;
+
+      const phone = extractCustomerWhatsapp(item);
+      if (!phone) {
+        showToast('⚠️ Este contato não possui um número de WhatsApp válido.');
+        return;
+      }
+
+      const customerName = item.customerName || String(item.customer || '').split('(')[0].trim() || 'cliente';
+      const msg = 'Olá ' + customerName + '! Aqui é da 3D Diniz, recebemos sua solicitação pelo site (' + (item.summary || 'orçamento') + ') e vamos te atender.';
+      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+    }
+
     function renderAdminInbox() {
       document.getElementById('admin-inbox-count').textContent = appState.inboxItems.length;
       const container = document.getElementById('admin-orders-quotes-list');
@@ -3173,20 +3380,33 @@
       }
 
       container.innerHTML = appState.inboxItems.map(function (item) {
+        const customerWa = extractCustomerWhatsapp(item);
+        const waBtnHtml = customerWa
+          ? '<button type="button" onclick="openCustomerWhatsApp(\'' + escapeHtml(item.id) + '\')" class="btn btn-sm btn-success" style="padding: 5px 10px; font-size: 0.72rem;" title="Conversar com este cliente no WhatsApp">' +
+              '<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
+                '<path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>' +
+              '</svg>' +
+              '<span>WhatsApp</span>' +
+            '</button>'
+          : '';
+
         return (
           '<div class="inbox-card">' +
             '<div style="display: flex; justify-content: space-between; align-items: center;">' +
-              '<span class="hero-pill font-mono" style="margin: 0; font-size: 0.68rem;">' + item.type + '</span>' +
-              '<span style="font-size: 0.7rem; color: var(--text-muted);">' + item.time + '</span>' +
+              '<span class="hero-pill font-mono" style="margin: 0; font-size: 0.68rem;">' + escapeHtml(item.type) + '</span>' +
+              '<span style="font-size: 0.7rem; color: var(--text-muted);">' + escapeHtml(item.time) + '</span>' +
             '</div>' +
-            '<strong style="font-size: 0.85rem;">' + item.customer + '</strong>' +
-            '<p style="font-size: 0.78rem; color: var(--text-muted);">' + item.summary + '</p>' +
-            '<div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; padding-top: 6px; margin-top: 4px; border-top: 1px solid var(--border-color);">' +
+            '<strong style="font-size: 0.85rem;">' + escapeHtml(item.customer) + '</strong>' +
+            '<p style="font-size: 0.78rem; color: var(--text-muted);">' + escapeHtml(item.summary) + '</p>' +
+            '<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.74rem; padding-top: 6px; margin-top: 4px; border-top: 1px solid var(--border-color);">' +
               '<div>' +
-                '<strong class="font-mono" style="color: var(--primary); display: block;">' + item.total + '</strong>' +
-                '<span style="color: var(--text-muted); font-size: 0.7rem;">' + item.status + '</span>' +
+                '<strong class="font-mono" style="color: var(--primary); display: block;">' + escapeHtml(item.total) + '</strong>' +
+                '<span style="color: var(--text-muted); font-size: 0.7rem;">' + escapeHtml(item.status) + '</span>' +
               '</div>' +
-              '<button type="button" onclick="confirmDeleteInboxItem(\'' + item.id + '\')" class="btn btn-sm btn-danger" style="padding: 5px 10px; font-size: 0.72rem;">🗑️ Excluir</button>' +
+              '<div style="display: flex; align-items: center; gap: 6px;">' +
+                waBtnHtml +
+                '<button type="button" onclick="confirmDeleteInboxItem(\'' + escapeHtml(item.id) + '\')" class="btn btn-sm btn-danger" style="padding: 5px 10px; font-size: 0.72rem;">🗑️ Excluir</button>' +
+              '</div>' +
             '</div>' +
           '</div>'
         );
@@ -3222,6 +3442,8 @@
       event.preventDefault();
       appState.settings.whatsapp = document.getElementById('cfg-whatsapp').value.trim();
       appState.settings.pixKey = document.getElementById('cfg-pix').value.trim();
+      appState.settings.pixName = document.getElementById('cfg-pix-name').value.trim() || '3D Diniz';
+      appState.settings.pixCity = document.getElementById('cfg-pix-city').value.trim() || 'Campos';
       appState.settings.ga4Id = document.getElementById('cfg-ga4').value.trim();
       appState.settings.gtmId = document.getElementById('cfg-gtm').value.trim();
       appState.settings.pixelId = document.getElementById('cfg-pixel').value.trim();
@@ -3231,6 +3453,8 @@
           await setDoc(getPublicDoc('settings', 'main'), appState.settings, { merge: true });
         } catch (err) {
           console.error('Erro ao salvar configurações:', err);
+          showToast('⚠️ Erro ao salvar configurações no banco de dados.');
+          return;
         }
       }
 
@@ -3288,9 +3512,13 @@
     window.switchAdminSubTab = switchAdminSubTab;
     window.saveStoreSettings = saveStoreSettings;
     window.closeModal = closeModal;
+    window.showPixCheckout = showPixCheckout;
     window.copyPixCode = copyPixCode;
+    window.copyPixKeyOnly = copyPixKeyOnly;
     window.confirmPixOrder = confirmPixOrder;
     window.checkoutViaWhatsApp = checkoutViaWhatsApp;
+    window.payProductWithPix = payProductWithPix;
+    window.openCustomerWhatsApp = openCustomerWhatsApp;
     window.submitAdminLogin = submitAdminLogin;
     window.saveProductFromEditor = saveProductFromEditor;
     window.handleProductImageUpload = handleProductImageUpload;
